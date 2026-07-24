@@ -2,7 +2,8 @@
 
 ## Team Roles
 - **Frontend Developer:** Owns UI (pages, components, animations, hotspot rendering, upload flow).
-- **Backend/AI Developers (Person B & C):** Shared pool covering FastAPI, Postgres, job queue, AI generation, and product matching. Flexibly split between API backend and AI pipeline tasks.
+- **Backend & Generation Developer (Person B / You):** Owns the *entire* backend (FastAPI, Postgres, Job Queue) and the first half of the AI pipeline (Stable Diffusion / ControlNet).
+- **Detection Developer (Person C):** Owns *only* the second half of the AI pipeline (Grounding DINO object detection, CLIP embeddings, querying vector search).
 
 ## Build Order / Milestones
 1. **Validate AI Generation Quality (Local/Colab):** Confirm ControlNet + IP-Adapter output is viable before building infrastructure.
