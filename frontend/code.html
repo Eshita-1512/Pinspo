@@ -1,0 +1,304 @@
+<!DOCTYPE html><html class="light" lang="en" style=""><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>Visualize | Pinspo Interior Design</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "on-error-container": "#93000a",
+                    "secondary": "#815438",
+                    "on-secondary": "#ffffff",
+                    "error": "#ba1a1a",
+                    "tertiary": "#795900",
+                    "surface-container-lowest": "#ffffff",
+                    "on-secondary-fixed": "#311300",
+                    "surface-variant": "#efdfdc",
+                    "on-primary": "#ffffff",
+                    "tertiary-container": "#dbaf4e",
+                    "on-background": "#221a18",
+                    "on-tertiary-fixed": "#261a00",
+                    "on-surface-variant": "#544340",
+                    "secondary-fixed-dim": "#f5ba97",
+                    "on-error": "#ffffff",
+                    "error-container": "#ffdad6",
+                    "surface": "#fff8f6",
+                    "on-secondary-fixed-variant": "#653d23",
+                    "primary-fixed-dim": "#ffb4a8",
+                    "on-surface": "#221a18",
+                    "on-tertiary-fixed-variant": "#5c4300",
+                    "on-tertiary-container": "#5c4300",
+                    "primary-container": "#ff9a8b",
+                    "surface-container-highest": "#efdfdc",
+                    "primary": "#96463b",
+                    "on-tertiary": "#ffffff",
+                    "surface-bright": "#fff8f6",
+                    "surface-tint": "#96463b",
+                    "inverse-on-surface": "#feedea",
+                    "tertiary-fixed-dim": "#eec05d",
+                    "inverse-primary": "#ffb4a8",
+                    "primary-fixed": "#ffdad5",
+                    "surface-container-low": "#fff0ee",
+                    "on-primary-fixed": "#3e0502",
+                    "on-primary-container": "#783026",
+                    "secondary-container": "#fec29f",
+                    "inverse-surface": "#382e2d",
+                    "on-primary-fixed-variant": "#783026",
+                    "surface-container-high": "#f5e5e2",
+                    "background": "#fff8f6",
+                    "surface-dim": "#e7d6d4",
+                    "outline": "#87726f",
+                    "secondary-fixed": "#ffdbc8",
+                    "tertiary-fixed": "#ffdf9f",
+                    "on-secondary-container": "#794e32",
+                    "surface-container": "#fbeae8",
+                    "outline-variant": "#dac1bd"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.25rem",
+                    "lg": "0.5rem",
+                    "xl": "0.75rem",
+                    "full": "9999px"
+            },
+            "spacing": {
+                    "md": "24px",
+                    "gutter": "24px",
+                    "xl": "80px",
+                    "margin-mobile": "16px",
+                    "lg": "48px",
+                    "margin-desktop": "64px",
+                    "sm": "12px",
+                    "base": "8px",
+                    "xs": "4px"
+            },
+            "fontFamily": {
+                    "headline-lg-mobile": ["Outfit"],
+                    "label-md": ["Inter"],
+                    "headline-md": ["Outfit"],
+                    "display-lg": ["Outfit"],
+                    "headline-lg": ["Outfit"],
+                    "body-lg": ["Inter"],
+                    "body-md": ["Inter"]
+            },
+            "fontSize": {
+                    "headline-lg-mobile": ["28px", {"lineHeight": "1.2", "letterSpacing": "0.01em", "fontWeight": "600"}],
+                    "label-md": ["14px", {"lineHeight": "1.4", "letterSpacing": "0.05em", "fontWeight": "600"}],
+                    "headline-md": ["24px", {"lineHeight": "1.3", "fontWeight": "500"}],
+                    "display-lg": ["48px", {"lineHeight": "1.1", "letterSpacing": "0.02em", "fontWeight": "600"}],
+                    "headline-lg": ["32px", {"lineHeight": "1.2", "letterSpacing": "0.01em", "fontWeight": "600"}],
+                    "body-lg": ["18px", {"lineHeight": "1.6", "fontWeight": "400"}],
+                    "body-md": ["16px", {"lineHeight": "1.5", "fontWeight": "400"}]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        body {
+            background: linear-gradient(135deg, #FFC3A0 0%, #FF9A8B 35%, #FECF6A 70%, #A1E3FF 100%);
+            background-attachment: fixed;
+        }
+        .sunrise-gradient {
+            background: linear-gradient(135deg, #ff9a8b 0%, #ffc29f 100%);
+        }
+        .sunrise-glow-shadow {
+            box-shadow: 0px 10px 30px rgba(255, 154, 139, 0.15);
+        }
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.4);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+        }
+        .upload-dashed {
+            background-image: url("data:image/svg+xml,%3csvg width='100%25' height='100%25' xmlns='http://www.w3.org/2000/svg'%3e%3crect width='100%25' height='100%25' fill='none' rx='16' ry='16' stroke='%23ff9a8b' stroke-width='2' stroke-dasharray='8%2c 12' stroke-dashoffset='0' stroke-linecap='square'/%3e%3c/svg%3e");
+            border-radius: 16px;
+        }
+        .active-scale:active {
+            transform: scale(0.98);
+        }
+    </style>
+</head>
+<body class="text-on-background font-body-md min-h-screen overflow-x-hidden" style="background: linear-gradient(135deg, rgba(255, 195, 160, 0.2) 0%, rgba(255, 154, 139, 0.2) 35%, rgba(254, 207, 106, 0.2) 70%, rgba(161, 227, 255, 0.2) 100%) fixed;">
+<!-- Top Navigation Bar -->
+<nav class="fixed top-0 w-full z-50 bg-white/30 backdrop-blur-xl border-b border-white/20">
+<div class="flex justify-between items-center px-margin-desktop py-md max-w-7xl mx-auto">
+<div class="font-display-lg text-display-lg font-bold tracking-tight text-primary">Pinspo</div>
+<div class="hidden md:flex gap-lg items-center">
+<a class="text-on-surface-variant hover:text-primary transition-colors font-body-md text-body-md" href="#">Home</a>
+<a class="text-primary border-b-2 border-primary font-bold pb-1 font-body-md text-body-md" href="#">Visualize</a>
+<a class="text-on-surface-variant hover:text-primary transition-colors font-body-md text-body-md" href="#">Catalogue</a>
+</div>
+<button class="sunrise-gradient text-on-primary px-lg py-sm rounded-full font-label-md text-label-md active-scale sunrise-glow-shadow transition-opacity hover:opacity-90">
+                Get Started
+            </button>
+</div>
+</nav>
+<!-- Main Content Canvas -->
+<main class="pt-32 pb-xl px-margin-mobile md:px-margin-desktop max-w-7xl mx-auto">
+<header class="mb-lg text-center md:text-left bg-white/20 backdrop-blur-sm p-lg rounded-3xl inline-block border border-white/30">
+<h1 class="font-headline-lg text-headline-lg md:text-display-lg md:font-display-lg text-on-surface tracking-tight">Visualize Your Future Space</h1>
+<p class="text-on-surface-variant mt-xs font-body-lg text-body-lg max-w-2xl">Upload a photo of your current room and a style you love. Our AI will bridge the gap and find the perfect pieces for you.</p>
+</header>
+<!-- Upload Workspace Grid -->
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-md items-stretch">
+<!-- Panel 1: Your Room -->
+<div class="group relative flex flex-col glass-panel rounded-xl sunrise-glow-shadow p-sm h-[400px] md:h-[520px] transition-all duration-300 hover:shadow-xl hover:bg-white/50 bg-white/40">
+<div class="absolute top-md left-md z-10">
+<span class="bg-primary/10 text-primary px-sm py-xs rounded-full font-label-md text-label-md backdrop-blur-md">Phase 01</span>
+</div>
+<div class="flex-1 upload-dashed relative flex flex-col items-center justify-center cursor-pointer overflow-hidden transition-all duration-500 hover:bg-primary/5">
+<input class="absolute inset-0 opacity-0 cursor-pointer z-20" type="file">
+<div class="flex flex-col items-center text-center p-lg space-y-md">
+<div class="w-16 h-16 rounded-full bg-primary-fixed flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[32px]">upload_file</span>
+</div>
+<div>
+<h3 class="font-headline-md text-headline-md text-on-surface">Your Room</h3>
+<p class="text-on-surface-variant font-body-md text-body-md mt-xs">Drag and drop or click to upload your current space</p>
+</div>
+<div class="flex gap-xs mt-md">
+<div class="w-2 h-2 rounded-full bg-primary animate-pulse"></div>
+<div class="w-2 h-2 rounded-full bg-primary/40"></div>
+<div class="w-2 h-2 rounded-full bg-primary/20"></div>
+</div>
+</div>
+<!-- Image Preview Overlay -->
+<div class="absolute inset-0 hidden transition-opacity duration-500" id="preview-room">
+<div class="w-full h-full bg-cover bg-center" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuCVfeB9EWulp7QmHIujrB3m0LnpMUjmw6WUSndgptDN0FFXEL7tuGT3wMKgYv8mW3Uen67NXyy-QmODjR-y5ohI7KYNyyKKV_Tm-jDJN_QSFXEgiogaau6SOrn2XHzEbdboW0lJLmP9t-1M53qQ-IrGayFX43MqevHayHYG6r5YGhR_4SYE4VfVl1c2ggV0Zbb9roHTa1IJ_3FCzl27f8INBD61KdoguTxl0qbvYCaaXxjXWOrP2D2dS8gxYXjHZMWABn6rov1qdmQ')"></div>
+<div class="absolute inset-0 bg-black/20 group-hover:bg-black/40 transition-colors"></div>
+<button class="absolute top-md right-md bg-white/80 backdrop-blur-sm p-sm rounded-full text-on-surface hover:bg-white transition-colors">
+<span class="material-symbols-outlined">edit</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Panel 2: Style Inspiration -->
+<div class="group relative flex flex-col glass-panel rounded-xl sunrise-glow-shadow p-sm h-[400px] md:h-[520px] transition-all duration-300 hover:shadow-xl hover:bg-white/50 bg-white/40">
+<div class="absolute top-md left-md z-10">
+<span class="bg-secondary/10 text-secondary px-sm py-xs rounded-full font-label-md text-label-md backdrop-blur-md">Phase 02</span>
+</div>
+<div class="flex-1 upload-dashed relative flex flex-col items-center justify-center cursor-pointer overflow-hidden transition-all duration-500 hover:bg-secondary/5">
+<input class="absolute inset-0 opacity-0 cursor-pointer z-20" type="file">
+<div class="flex flex-col items-center text-center p-lg space-y-md">
+<div class="w-16 h-16 rounded-full bg-secondary-fixed flex items-center justify-center text-secondary">
+<span class="material-symbols-outlined text-[32px]">auto_awesome</span>
+</div>
+<div>
+<h3 class="font-headline-md text-headline-md text-on-surface">Style Inspiration</h3>
+<p class="text-on-surface-variant font-body-md text-body-md mt-xs">Share a photo of a style or mood you aspire to</p>
+</div>
+<button class="mt-md px-md py-xs rounded-full border border-secondary text-secondary font-label-md text-label-md hover:bg-secondary hover:text-on-secondary transition-all">
+                            Browse Gallery
+                        </button>
+</div>
+<!-- Image Preview Overlay -->
+<div class="absolute inset-0 hidden transition-opacity duration-500" id="preview-style">
+<div class="w-full h-full bg-cover bg-center" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuB0RzOm7UUOjVfYyn9LG5tiKNAsB02L8qkRhpOzowmJrD0sxFzKpNLVSBCCuuqqcw_8B0dELUVQ-4vRi89WjVrbR0jBHaTQFHKw-BCy7QWWWMJgL1nCTiYAV0sN56n8l-S6rv5PDz5bCb5SezIO_szWQ8SApPOaOmRsLhDtM0vlSTplMHn_jmXp2Sb4CpDvjvT5QiluR-CzXU5jziQ2tpxaSSpfXpZOZjFdyGSAMh2K-9IhlueTqn71I3swrvDsAToHNV2NcXgwvWk')"></div>
+<div class="absolute inset-0 bg-black/20 group-hover:bg-black/40 transition-colors"></div>
+<button class="absolute top-md right-md bg-white/80 backdrop-blur-sm p-sm rounded-full text-on-surface hover:bg-white transition-colors">
+<span class="material-symbols-outlined">close</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+<!-- Call to Action Section -->
+<div class="mt-xl flex flex-col items-center space-y-md">
+<div class="flex items-center gap-sm text-on-surface-variant bg-white/30 backdrop-blur-md px-md py-xs rounded-full border border-white/40">
+<span class="material-symbols-outlined text-primary" style="font-variation-settings: 'FILL' 1;">verified</span>
+<span class="font-label-md text-label-md tracking-widest uppercase">AI Engine Ready</span>
+</div>
+<button class="group relative sunrise-gradient text-on-primary px-xl py-md rounded-full font-headline-md text-headline-md sunrise-glow-shadow active-scale overflow-hidden transition-all hover:scale-[1.02] flex items-center gap-sm">
+<div class="absolute inset-0 bg-white/20 translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-700"></div>
+<span class="material-symbols-outlined">search_spark</span>
+                Look for similar products
+            </button>
+<p class="text-on-surface-variant/70 font-label-md text-label-md bg-white/20 px-sm py-1 rounded-full backdrop-blur-sm border border-white/20">Average processing time: 4.2 seconds</p>
+</div>
+</main>
+<!-- Footer -->
+<footer class="bg-white/10 backdrop-blur-xl border-t border-white/20 py-xl px-margin-desktop mt-xl">
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-lg max-w-7xl mx-auto">
+<div class="space-y-md">
+<div class="font-headline-md text-headline-md text-primary font-bold">Pinspo</div>
+<p class="text-on-surface-variant font-body-md text-body-md">Turning your interior dreams into visual realities through advanced AI and curated catalogues.</p>
+</div>
+<div class="flex flex-col gap-sm">
+<h4 class="font-label-md text-label-md text-on-surface font-bold">Company</h4>
+<a class="text-on-surface-variant hover:text-primary transition-colors font-body-md text-body-md" href="#">About</a>
+<a class="text-on-surface-variant hover:text-primary transition-colors font-body-md text-body-md" href="#">Process</a>
+<a class="text-on-surface-variant hover:text-primary transition-colors font-body-md text-body-md" href="#">Sustainability</a>
+</div>
+<div class="flex flex-col gap-sm">
+<h4 class="font-label-md text-label-md text-on-surface font-bold">Legal</h4>
+<a class="text-on-surface-variant hover:text-primary transition-colors font-body-md text-body-md" href="#">Privacy</a>
+<a class="text-on-surface-variant hover:text-primary transition-colors font-body-md text-body-md" href="#">Terms</a>
+</div>
+<div class="flex flex-col gap-sm">
+<h4 class="font-label-md text-label-md text-on-surface font-bold">Social</h4>
+<div class="flex gap-md">
+<a class="w-10 h-10 rounded-full bg-white/40 backdrop-blur-sm flex items-center justify-center text-primary hover:bg-primary hover:text-on-primary transition-all border border-white/40" href="#">
+<span class="material-symbols-outlined">share</span>
+</a>
+<a class="w-10 h-10 rounded-full bg-white/40 backdrop-blur-sm flex items-center justify-center text-primary hover:bg-primary hover:text-on-primary transition-all border border-white/40" href="#">
+<span class="material-symbols-outlined">favorite</span>
+</a>
+</div>
+</div>
+</div>
+<div class="max-w-7xl mx-auto mt-xl pt-lg border-t border-white/20 text-on-surface-variant font-body-md text-body-md flex flex-col md:flex-row justify-between items-center gap-md">
+<span class="">© 2024 Pinspo Interior Design. All rights reserved.</span>
+<div class="flex gap-lg">
+<span class="flex items-center gap-xs"><span class="w-2 h-2 rounded-full bg-green-500"></span> Service Operational</span>
+</div>
+</div>
+</footer>
+<!-- Micro-interactions Script -->
+<script>
+        document.querySelectorAll('input[type="file"]').forEach((input, index) => {
+            input.addEventListener('change', (e) => {
+                const targetId = index === 0 ? 'preview-room' : 'preview-style';
+                const preview = document.getElementById(targetId);
+                const parent = preview.parentElement;
+                
+                const loader = document.createElement('div');
+                loader.className = "absolute inset-0 glass-panel flex items-center justify-center z-30 transition-opacity duration-300 bg-white/60";
+                loader.innerHTML = `
+                    <div class="flex flex-col items-center">
+                        <div class="w-12 h-12 border-4 border-primary border-t-transparent rounded-full animate-spin"></div>
+                        <span class="mt-md font-label-md text-primary">Analyzing Space...</span>
+                    </div>
+                `;
+                parent.appendChild(loader);
+
+                setTimeout(() => {
+                    loader.classList.add('opacity-0');
+                    setTimeout(() => {
+                        loader.remove();
+                        preview.classList.remove('hidden');
+                        preview.classList.add('flex');
+                    }, 300);
+                }, 1500);
+            });
+        });
+
+        window.addEventListener('scroll', () => {
+            const scrolled = window.pageYOffset;
+            const hero = document.querySelector('header');
+            if(hero) {
+                hero.style.transform = `translateY(${scrolled * 0.1}px)`;
+                hero.style.opacity = Math.max(0, 1 - (scrolled / 500));
+            }
+        });
+    </script>
+
+
+
+
+</body></html>
