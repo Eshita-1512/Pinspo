@@ -1,1 +1,132 @@
- 
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --pinspo-sage: #718679;
+  --pinspo-olive: #887D4C;
+  --pinspo-gold: #EDB95E;
+  --pinspo-peach: #F7BAA7;
+  --pinspo-coral: #E58575;
+  --pinspo-crimson: #D93027;
+  --pinspo-cream: #FCF8F4;
+  --pinspo-ink: #231F1D;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  }
+}
+
+/* Full-palette animated + cursor-reactive editorial mesh gradient */
+@keyframes pinspoGradientFlow {
+  0% {
+    background-position: 0% 50%;
+  }
+  33% {
+    background-position: 100% 25%;
+  }
+  66% {
+    background-position: 60% 100%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+@keyframes orbDriftA {
+  0%, 100% {
+    transform: translate3d(-8%, -6%, 0) scale(1);
+  }
+  33% {
+    transform: translate3d(22%, 14%, 0) scale(1.16);
+  }
+  66% {
+    transform: translate3d(6%, 26%, 0) scale(0.94);
+  }
+}
+
+@keyframes orbDriftB {
+  0%, 100% {
+    transform: translate3d(10%, -10%, 0) scale(1.05);
+  }
+  40% {
+    transform: translate3d(-24%, 18%, 0) scale(1.2);
+  }
+  75% {
+    transform: translate3d(-8%, -16%, 0) scale(0.92);
+  }
+}
+
+@keyframes orbDriftC {
+  0%, 100% {
+    transform: translate3d(0%, 10%, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(-20%, -22%, 0) scale(1.18);
+  }
+}
+
+.pinspo-hero-gradient {
+  --mx: 50%;
+  --my: 50%;
+  --inv-mx: 50%;
+  --inv-my: 50%;
+  background-color: #E58575;
+  background-image:
+    radial-gradient(240px circle at var(--mx) var(--my), rgba(237, 185, 94, 0.28) 0%, rgba(247, 186, 167, 0.14) 45%, transparent 75%),
+    radial-gradient(320px circle at var(--inv-mx) var(--inv-my), rgba(113, 134, 121, 0.32) 0%, rgba(136, 125, 76, 0.16) 48%, transparent 78%),
+    linear-gradient(125deg, #718679 0%, #887D4C 20%, #EDB95E 42%, #F7BAA7 62%, #E58575 82%, #D93027 100%);
+  background-size: 100% 100%, 100% 100%, 240% 240%;
+  animation: pinspoGradientFlow 13s ease-in-out infinite;
+}
+
+.pinspo-orb-a {
+  animation: orbDriftA 15s ease-in-out infinite;
+}
+
+.pinspo-orb-b {
+  animation: orbDriftB 18s ease-in-out infinite;
+}
+
+.pinspo-orb-c {
+  animation: orbDriftC 13s ease-in-out infinite;
+}
+
+/* Soft pastel wash for studio headers & accents */
+.pinspo-soft-wash {
+  background-image: linear-gradient(
+    120deg,
+    rgba(113, 134, 121, 0.14) 0%,
+    rgba(237, 185, 94, 0.18) 38%,
+    rgba(247, 186, 167, 0.28) 72%,
+    rgba(229, 133, 117, 0.18) 100%
+  );
+}
+
+/* Subtle editorial grain overlay for smooth gradients */
+.pinspo-grain {
+  background-image: radial-gradient(rgba(35, 31, 29, 0.06) 1px, transparent 0);
+  background-size: 20px 20px;
+}
+
+/* Clean custom horizontal scrollbar for the bottom hotspot product shelf */
+.pinspo-shelf-scroll::-webkit-scrollbar {
+  height: 6px;
+}
+
+.pinspo-shelf-scroll::-webkit-scrollbar-track {
+  background: rgba(113, 134, 121, 0.1);
+  border-radius: 9999px;
+}
+
+.pinspo-shelf-scroll::-webkit-scrollbar-thumb {
+  background: rgba(229, 133, 117, 0.55);
+  border-radius: 9999px;
+}
+
+.pinspo-shelf-scroll::-webkit-scrollbar-thumb:hover {
+  background: #D93027;
+}

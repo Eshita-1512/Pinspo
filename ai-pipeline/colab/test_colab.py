@@ -1,288 +1,169 @@
 """
-Pinspo — Colab Server Test Script
-====================================
-Run this locally AFTER your Colab notebook is running.
+Pinspo — Local GPU Server Test Client
+=====================================
+Tests the live Kaggle / Colab GPU server configured in backend/.env (COLAB_API_URL).
 
-Usage:
-    python test_colab.py --url https://abc123.ngrok-free.app
-    python test_colab.py --url https://abc123.ngrok-free.app --image path/to/room.jpg
-    python test_colab.py --url https://abc123.ngrok-free.app --test health
-    python test_colab.py --url https://abc123.ngrok-free.app --test preprocess
-    python test_colab.py --url https://abc123.ngrok-free.app --test generate
-    python test_colab.py --url https://abc123.ngrok-free.app --test all
-
-Requirements (install locally, NOT in Colab):
-    pip install requests Pillow
+Examples:
+    python ai-pipeline/colab/test_colab.py --test health
+    python ai-pipeline/colab/test_colab.py --image "download (25).jpeg" --style-image "download (26).jpeg" --test generate
 """
 
-import os
 import argparse
 import base64
 import io
-import json
+import os
 import sys
 import time
 from pathlib import Path
 
-try:
-    import requests
-    from PIL import Image, ImageDraw
-except ImportError:
-    print("❌  Missing dependencies. Run:  pip install requests Pillow")
-    sys.exit(1)
+import requests
+from PIL import Image
+
+NGROK_HEADERS = {
+    "ngrok-skip-browser-warning": "true",
+    "User-Agent": "PinspoTestClient/2.0",
+}
 
 
-# ──────────────────────────────────────────────────────────────
-# Helpers
-# ──────────────────────────────────────────────────────────────
-
-def encode_image(image_path: str | None) -> str:
-    """
-    Encode an image file to base64.
-    If no path given, generates a synthetic test image (a gradient room sketch).
-    """
-    if image_path:
-        with open(image_path, "rb") as f:
-            return base64.b64encode(f.read()).decode("utf-8")
-
-    # Generate a simple synthetic room image for testing
-    img = Image.new("RGB", (512, 512), color=(200, 195, 190))
-    draw = ImageDraw.Draw(img)
-
-    # Floor
-    draw.polygon([(0, 400), (512, 400), (512, 512), (0, 512)], fill=(170, 150, 130))
-    # Back wall
-    draw.rectangle([0, 100, 512, 400], fill=(230, 225, 215))
-    # Left wall line
-    draw.line([(0, 100), (180, 200)], fill=(100, 90, 80), width=3)
-    # Right wall line
-    draw.line([(512, 100), (330, 200)], fill=(100, 90, 80), width=3)
-    # Window
-    draw.rectangle([200, 130, 310, 250], fill=(180, 210, 240), outline=(80, 70, 60), width=3)
-    draw.line([(255, 130), (255, 250)], fill=(80, 70, 60), width=2)
-    draw.line([(200, 190), (310, 190)], fill=(80, 70, 60), width=2)
-    # Sofa
-    draw.rectangle([80, 330, 350, 400], fill=(100, 80, 120), outline=(60, 40, 80), width=2)
-    draw.rectangle([80, 310, 350, 335], fill=(120, 95, 140), outline=(60, 40, 80), width=2)
-
-    buf = io.BytesIO()
-    img.save(buf, format="JPEG", quality=85)
-    print("   📐 Using auto-generated synthetic room image (512×512)")
-    return base64.b64encode(buf.getvalue()).decode("utf-8")
+def load_default_url() -> str | None:
+    env_path = Path(__file__).resolve().parents[2] / "backend" / ".env"
+    if env_path.exists():
+        with open(env_path, "r", encoding="utf-8") as f:
+            for line in f:
+                if line.startswith("COLAB_API_URL="):
+                    url = line.strip().split("=", 1)[1].strip()
+                    if url and "YOUR-NGROK-URL" not in url.upper():
+                        return url
+    return None
 
 
-def save_result_image(b64_string: str, filename: str):
-    """Decode a base64 image and save it to disk."""
-    img_bytes = base64.b64decode(b64_string)
-    img = Image.open(io.BytesIO(img_bytes))
+def encode_image(image_path: str, max_side: int = 1024) -> tuple[str, int, int]:
+    """Encode an image to base64 and compute aspect-ratio-preserving dimensions (multiples of 64)."""
+    with Image.open(image_path) as im:
+        w, h = im.size
+    scale = max_side / float(max(w, h))
+    out_w = max(256, int(round(w * scale / 64)) * 64)
+    out_h = max(256, int(round(h * scale / 64)) * 64)
+    with open(image_path, "rb") as f:
+        return base64.b64encode(f.read()).decode("utf-8"), out_w, out_h
+
+
+def save_b64_image(b64_string: str, filename: str):
+    img = Image.open(io.BytesIO(base64.b64decode(b64_string)))
     img.save(filename)
     print(f"   💾 Saved → {filename}")
-    return img
 
-
-def print_header(title: str):
-    print()
-    print("=" * 60)
-    print(f"  {title}")
-    print("=" * 60)
-
-
-def print_result(ok: bool, label: str, detail: str = ""):
-    icon = "✅" if ok else "❌"
-    print(f"  {icon}  {label}", f"({detail})" if detail else "")
-
-
-# ──────────────────────────────────────────────────────────────
-# Test Functions
-# ──────────────────────────────────────────────────────────────
 
 def test_health(base_url: str) -> bool:
-    print_header("TEST 1 · Health Check")
+    print("\n=== TEST · Health Check ===")
     try:
         t0 = time.time()
-        r = requests.get(f"{base_url}/health", timeout=15)
-        elapsed = (time.time() - t0) * 1000
+        r = requests.get(f"{base_url}/health", headers=NGROK_HEADERS, timeout=15)
         r.raise_for_status()
         data = r.json()
-        print_result(True, "Server is alive", f"{elapsed:.0f}ms")
-        print(f"   Device         : {data.get('device')}")
-        print(f"   GPU            : {data.get('gpu')}")
-        print(f"   Loaded pipelines: {data.get('loaded_pipelines')}")
-        return True
-    except requests.exceptions.ConnectionError:
-        print_result(False, "Cannot reach server — is Colab running? Is the URL correct?")
-    except Exception as e:
-        print_result(False, f"Error: {e}")
-    return False
-
-
-def test_preprocess(base_url: str, image_b64: str, preprocessor: str = "canny") -> bool:
-    print_header(f"TEST 2 · Preprocessor ({preprocessor})")
-    payload = {"image_b64": image_b64, "preprocessor": preprocessor}
-    try:
-        t0 = time.time()
-        r = requests.post(f"{base_url}/preprocess", params=payload, timeout=30)
-        elapsed = (time.time() - t0) * 1000
-        r.raise_for_status()
-        data = r.json()
-        out_file = f"test_edge_map_{preprocessor}.png"
-        save_result_image(data["preprocessed_b64"], out_file)
-        print_result(True, f"Preprocessor '{preprocessor}' worked", f"{elapsed:.0f}ms")
+        print(f"  ✅ Alive ({(time.time() - t0) * 1000:.0f}ms) | GPU: {data.get('gpu')} | Loaded: {data.get('loaded_pipelines')}")
         return True
     except Exception as e:
-        print_result(False, f"Preprocessor test failed: {e}")
-        if hasattr(e, "response") and e.response is not None:
-            print(f"   Server response: {e.response.text[:300]}")
-    return False
+        print(f"  ❌ Health check failed: {e}")
+        return False
 
 
 def test_generate(
-    base_url: str, 
-    image_b64: str, 
-    preprocessor: str = "depth",
-    style_image_b64: str = None,
-    strength: float = 0.6
+    base_url: str,
+    room_path: str,
+    style_path: str | None = None,
+    custom_prompt: str | None = None,
+    strength: float = 0.76,
+    ip_scale: float = 0.28,
+    preprocessor: str = "canny",
 ) -> bool:
-    print_header(f"TEST 3 · Full Generation ({preprocessor} + Img2Img)")
-    
-    # If using a style image, we want the AI to listen to the image, not the text!
-    # So we use a generic prompt. If no style image, use the hardcoded Scandinavian one.
-    if style_image_b64:
-        prompt = "A beautifully decorated room, high quality, photorealistic, 4k"
-    else:
-        prompt = (
-            "A beautiful modern Scandinavian living room, bright and airy, "
-            "white walls, light oak wood flooring, cozy soft textiles, "
-            "soft natural lighting, photorealistic, 4k, interior design magazine"
-        )
+    print(f"\n=== TEST · Room Generation ({preprocessor}) ===")
+    room_b64, out_w, out_h = encode_image(room_path, max_side=896)
+    style_b64 = encode_image(style_path, max_side=896)[0] if style_path else None
+
+    prompt = custom_prompt or (
+        "aesthetic organized study workspace on clean study desk, warm study lamp lighting, "
+        "on desk white table lamp, open spiral notebook, clear stationery organizer, laptop on desk mat, "
+        "on wall motivational quote poster, solid objects with contact shadows, sharp focus, photorealistic interior"
+    )
 
     payload = {
-        "image_b64": image_b64,
+        "image_b64": room_b64,
+        "style_image_b64": style_b64,
         "prompt": prompt,
-        "style_image_b64": style_image_b64,
         "negative_prompt": (
-            "ugly, blurry, distorted, low quality, watermark, text, "
-            "new furniture, extra objects, additional items, changed layout, "
-            "extra plants, extra pots, extra chairs, extra lamps, extra windows"
+            "ugly, blurry, out of focus, motion blur, distorted, low quality, bad anatomy, deformed, "
+            "floating objects, transparent, ghosted, double exposure, faded objects, "
+            "multiple plants, garden, greenhouse, row of flowerpots, overgrown foliage, "
+            "grainy, watermark, signature, cartoon, 3d render, messy clutter"
         ),
         "preprocessor": preprocessor,
         "strength": strength,
-        "ip_adapter_scale": 0.5 if style_image_b64 else 0.0,
-        "num_inference_steps": 30,
+        "ip_adapter_scale": ip_scale if style_b64 else 0.0,
+        "num_inference_steps": 45,
         "guidance_scale": 7.5,
-        # 1.5 keeps furniture in place. Raise to 2.0 if structure still drifts.
-        "controlnet_conditioning_scale": 1.5,
+        "controlnet_conditioning_scale": 0.88,
+        "control_guidance_start": 0.0,
+        "control_guidance_end": 0.80,
+        "clean_tabletop": True,
+        "preserve_floor_and_chair": True,
         "seed": 42,
-        "output_width": 512,
-        "output_height": 512,
+        "output_width": out_w,
+        "output_height": out_h,
     }
-    print(f"   ⏳ Generating... (this takes ~30-60s on T4, please wait)")
+
     try:
         t0 = time.time()
-        r = requests.post(f"{base_url}/generate", json=payload, timeout=300)
-        elapsed = (time.time() - t0)
+        r = requests.post(f"{base_url}/generate", json=payload, headers=NGROK_HEADERS, timeout=300)
         r.raise_for_status()
         data = r.json()
-
-        save_result_image(data["image_b64"], f"test_generated_{preprocessor}.png")
-        save_result_image(data["preprocessed_b64"], f"test_edge_{preprocessor}.png")
-        print_result(True, "Generation complete!", f"{elapsed:.1f}s")
-        print(f"   Seed used: {data.get('seed_used')}")
+        save_b64_image(data["image_b64"], f"test_generated_{preprocessor}.png")
+        save_b64_image(data["preprocessed_b64"], f"test_edge_{preprocessor}.png")
+        print(f"  ✅ Completed in {time.time() - t0:.1f}s (size: {out_w}×{out_h}, seed: {data.get('seed_used')})")
         return True
-    except requests.exceptions.Timeout:
-        print_result(False, "Request timed out — generation took >5min. Check Colab logs.")
     except Exception as e:
-        print_result(False, f"Generation failed: {e}")
+        print(f"  ❌ Generation failed: {e}")
         if hasattr(e, "response") and e.response is not None:
-            print(f"   Server response: {e.response.text[:500]}")
-    return False
+            print(f"     Server response: {e.response.text[:400]}")
+        return False
 
-
-# ──────────────────────────────────────────────────────────────
-# Main
-# ──────────────────────────────────────────────────────────────
 
 def main():
-    parser = argparse.ArgumentParser(description="Test the Pinspo Colab server")
-    parser.add_argument(
-        "--url",
-        required=True,
-        help="Your ngrok public URL, e.g. https://abc123.ngrok-free.app",
-    )
-    parser.add_argument(
-        "--image",
-        default=None,
-        help="Path to a room image to use for testing. Defaults to a synthetic image.",
-    )
-    parser.add_argument(
-        "--test",
-        choices=["health", "preprocess", "generate", "all"],
-        default="all",
-        help="Which test(s) to run (default: all)",
-    )
-    parser.add_argument(
-        "--preprocessor",
-        choices=["canny", "mlsd", "depth"],
-        default="depth",
-        help="Which preprocessor to use for preprocess/generate tests (default: depth — best for structure)",
-    )
-    parser.add_argument(
-        "--style-image",
-        type=str,
-        help="Path to an optional reference style image to inject via IP-Adapter",
-    )
-    parser.add_argument(
-        "--strength",
-        type=float,
-        default=0.6,
-        help="Img2Img denoising strength (0.1 - 1.0). Lower = preserves more of original image colors.",
-    )
+    parser = argparse.ArgumentParser(description="Test the Pinspo GPU server")
+    parser.add_argument("--url", default=load_default_url(), help="Server URL (defaults to COLAB_API_URL in backend/.env)")
+    parser.add_argument("--test", choices=["health", "generate"], default="health")
+    parser.add_argument("--image", default="download (25).jpeg", help="Room photo path")
+    parser.add_argument("--style-image", default=None, help="Style reference photo path")
+    parser.add_argument("--prompt", default=None, help="Custom diffusion prompt")
+    parser.add_argument("--strength", type=float, default=0.76)
+    parser.add_argument("--ip-scale", type=float, default=0.28)
+    parser.add_argument("--preprocessor", choices=["canny", "depth"], default="canny")
     args = parser.parse_args()
 
+    if not args.url:
+        print("❌ Error: Set COLAB_API_URL in backend/.env or pass --url")
+        sys.exit(1)
+
     base_url = args.url.rstrip("/")
-    print(f"\n🔗 Testing Colab server at: {base_url}")
+    print(f"🔗 Target server: {base_url}")
 
-    image_b64 = encode_image(args.image)
-
-    results = {}
-
-    if args.test in ("health", "all"):
-        results["health"] = test_health(base_url)
-
-    if args.test in ("preprocess", "all"):
-        results["preprocess"] = test_preprocess(base_url, image_b64, args.preprocessor)
-
-    if args.test in ("generate", "all"):
-        style_image_b64 = None
-        if args.style_image:
-            if not os.path.exists(args.style_image):
-                print(f"❌ Error: Style image not found at {args.style_image}")
-                sys.exit(1)
-            style_image_b64 = encode_image(args.style_image)
-
-        results["generate"] = test_generate(
-            base_url, 
-            image_b64, 
+    if args.test == "health":
+        ok = test_health(base_url)
+    else:
+        if not os.path.exists(args.image):
+            print(f"❌ Room image not found: {args.image}")
+            sys.exit(1)
+        ok = test_generate(
+            base_url,
+            room_path=args.image,
+            style_path=args.style_image,
+            custom_prompt=args.prompt,
+            strength=args.strength,
+            ip_scale=args.ip_scale,
             preprocessor=args.preprocessor,
-            style_image_b64=style_image_b64,
-            strength=args.strength
         )
 
-    # Summary
-    print_header("SUMMARY")
-    all_passed = True
-    for name, passed in results.items():
-        print_result(passed, name)
-        if not passed:
-            all_passed = False
-
-    print()
-    if all_passed:
-        print("  🎉 All tests passed! Your Colab server is working correctly.")
-        print("     Check the saved .png files in this directory to see the results.")
-    else:
-        print("  ⚠️  Some tests failed. Check the output above for details.")
-    print()
+    sys.exit(0 if ok else 1)
 
 
 if __name__ == "__main__":

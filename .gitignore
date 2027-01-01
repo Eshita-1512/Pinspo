@@ -1,1 +1,17 @@
+# Environment & secrets
 .env
+*.env
+
+# Python bytecode & virtual environments
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+
+# Node / Frontend
+node_modules/
+dist/
+
+# Local test outputs & uploaded job images
+test_*.png
+backend/uploads/

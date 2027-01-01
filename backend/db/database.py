@@ -1,11 +1,14 @@
-from sqlmodel import SQLModel, create_engine
 import os
+from pathlib import Path
+from dotenv import load_dotenv
+from sqlmodel import SQLModel, create_engine, Session
 
-DATABASE_URL = "postgresql+asyncpg://postgres:[EMAIL_ADDRESS]:5432/pinspo"
+load_dotenv(Path(__file__).resolve().parents[1] / ".env")
+DATABASE_URL = os.getenv("DATABASE_URL")
 
-engine = create_engine(DATABASE_URL, echo=True)
+engine = create_engine(DATABASE_URL, echo=False)
+
 
 def get_session():
-    from sqlmodel import Session
     with Session(engine) as session:
         yield session
