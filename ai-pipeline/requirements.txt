@@ -1,7 +1,11 @@
-diffusers>=0.30.0
-transformers>=4.45.0
-accelerate
-torch
+modal>=1.0.0
+diffusers>=0.37.0
+transformers>=4.51.0
+accelerate>=1.2.0
+bitsandbytes>=0.45.0
+safetensors>=0.4.5
+sentencepiece
+torch>=2.6.0
 torchvision
 opencv-python-headless
 Pillow
